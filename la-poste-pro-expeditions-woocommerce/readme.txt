@@ -2,9 +2,9 @@
 Contributors: laposteproexpeditions
 Tags: shipping, delivery, La Poste, Colissimo, Chronopost
 Requires at least: 4.6
-Tested up to: 7.0
+Tested up to: 7.1.3
 Requires PHP: 5.6.0
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -49,6 +49,13 @@ Tools used to compile and minify this plugin's files:
 4. Add a parcel point map to your checkout journey
 
 == Changelog ==
+
+2026-10-14 - version 2.0.3
+* Added text to speech to parcel point selection
+* Fixed an issue causing parcel point scripts to be loaded on all pages with woocommerce blocks
+* Pricing table "add line" button now use the theme color instead of disabled gray
+* Customer notes are no longer added to shipping contact information
+* Fixed a date conversion issue
 
 2026-07-07 - version 2.0.2
 * Updated tested versions

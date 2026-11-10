@@ -24,7 +24,10 @@ class Frontend_Util {
 			'class'                 => true,
 			'data-branding'         => true,
 			'data-package_key'      => true,
-			'data-shipping_rate_id' => true
+			'data-shipping_rate_id' => true,
+			'role'                  => true,
+			'tabindex'              => true,
+			'aria-label'            => true
 		),
 		'br'    => array(),
 		'small' => array( 'class' => true )
@@ -327,8 +330,7 @@ class Frontend_Util {
 				if ( null !== $parcel_point_address ) {
 					$label .= '<br/><small class="laposteproexp-parcel-address-' . $package_key . '"/>' . esc_html( $parcel_point_address ) . '</small>';
 				}
-
-				$label .= '<br/><span class="laposteproexp-select-parcel" data-shipping_rate_id="' . $shipping_rate_id . '" data-package_key="' . $package_key . '" data-branding="laposteproexp"> ' . __( 'Choose another', 'la-poste-pro-expeditions-woocommerce' ) . '</span>';
+				$label .= '<br/><span class="laposteproexp-select-parcel" role="button" tabindex="0" data-shipping_rate_id="' . $shipping_rate_id . '" data-package_key="' . $package_key . '" data-branding="laposteproexp" aria-label="' . esc_attr( __( 'Choose another parcel point', 'la-poste-pro-expeditions-woocommerce' ) ) . '"> ' . __( 'Choose another', 'la-poste-pro-expeditions-woocommerce' ) . '</span>';
 				$label .= '</span>';
 			}
 		}
@@ -440,5 +442,45 @@ class Frontend_Util {
 	 */
 	public static function normalize_package_key( $package_key ) {
 		return is_numeric( $package_key ) ? $package_key : 'subscription';
+	}
+
+	/**
+	 * Check if the current page require the plugin integration
+	 *
+	 * @boolean
+	 */
+	public static function is_plugin_required_on_page() {
+		$result = false;
+
+		if ( function_exists( 'is_checkout' ) && is_checkout() ) {
+			if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) {
+				$result = false;
+			}
+			$result = true;
+		}
+		if ( ! $result && function_exists( 'is_cart' ) && is_cart() ) {
+			$result = true;
+		}
+		if ( ! $result && function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() ) {
+			$result = true;
+		}
+		if ( ! $result && function_exists( 'has_block' ) ) {
+			$post = get_post();
+			if ( $post ) {
+				foreach ( array(
+					'woocommerce/checkout',
+					'woocommerce/checkout-totals-block',
+					'woocommerce/cart',
+					'core/woocommerce-checkout',
+					'core/woocommerce-cart'
+				) as $bloc ) {
+					if ( has_block( $bloc, $post ) ) {
+						$result = true;
+					}
+				}
+			}
+		}
+
+		return $result;
 	}
 }

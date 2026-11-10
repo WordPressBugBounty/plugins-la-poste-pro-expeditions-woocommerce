@@ -1,5 +1,12 @@
 == Changelog ==
 
+2026-10-14 - version 2.0.3
+* Added text to speech to parcel point selection
+* Fixed an issue causing parcel point scripts to be loaded on all pages with woocommerce blocks
+* Pricing table "add line" button now use the theme color instead of disabled gray
+* Customer notes are no longer added to shipping contact information
+* Fixed a date conversion issue
+
 2026-07-07 - version 2.0.2
 * Updated tested versions
 

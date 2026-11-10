@@ -80,15 +80,6 @@ class Controller {
 	}
 
 	/**
-	 * Check if the current page is on checkout or cart
-	 *
-	 * @boolean
-	 */
-	private function is_checkout_or_cart() {
-		return ( ! function_exists( 'is_checkout' ) || is_checkout() ) || ( ! function_exists( 'is_cart' ) || is_cart() );
-	}
-
-	/**
 	 * Register parcel point block class
 	 *
 	 * @param mixed $integration_registry woocommerce block integration registry.
@@ -104,10 +95,10 @@ class Controller {
 	 * @void
 	 */
 	public function parcel_point_scripts() {
-		if ( $this->is_checkout_or_cart() ) {
+		if ( Frontend_Util::is_plugin_required_on_page() ) {
 			wp_enqueue_script( 'laposteproexp_polyfills', $this->plugin_url . 'LaPoste/LaPosteProExpeditionsWoocommerce/assets/js/polyfills.min.js', array(), $this->plugin_version, false );
 			wp_enqueue_script( 'laposteproexp_maplibre_gl', $this->plugin_url . 'LaPoste/LaPosteProExpeditionsWoocommerce/assets/js/maplibre-gl.js', array( 'laposteproexp_polyfills' ), $this->plugin_version, false );
-			wp_enqueue_script( 'laposteproexp_shipping', $this->plugin_url . 'LaPoste/LaPosteProExpeditionsWoocommerce/assets/js/parcel-point.min.js', array( 'laposteproexp_maplibre_gl', 'laposteproexp_polyfills' ), $this->plugin_version, false );
+			wp_enqueue_script( 'laposteproexp_shipping', $this->plugin_url . 'LaPoste/LaPosteProExpeditionsWoocommerce/assets/js/parcel-point.min.js', array( 'laposteproexp_maplibre_gl', 'laposteproexp_polyfills', 'wc-settings' ), $this->plugin_version, array( 'in_footer' => true ) );
 			Frontend_Util::inject_inline_data( 'laposteproexp_shipping', 'laposteproexpData', Frontend_Util::get_frontend_data() );
 			wp_localize_script( 'laposteproexp_shipping', 'translations', Frontend_Util::get_map_translations() );
 			if ( function_exists( 'wp_set_script_translations' ) ) {
@@ -122,7 +113,7 @@ class Controller {
 	 * @void
 	 */
 	public function parcel_point_styles() {
-		if ( $this->is_checkout_or_cart() ) {
+		if ( Frontend_Util::is_plugin_required_on_page() ) {
 			wp_enqueue_style( 'laposteproexp_maplibre_gl', $this->plugin_url . 'LaPoste/LaPosteProExpeditionsWoocommerce/assets/css/maplibre-gl.min.css', array(), $this->plugin_version );
 			wp_enqueue_style( 'laposteproexp_parcel_point', $this->plugin_url . 'LaPoste/LaPosteProExpeditionsWoocommerce/assets/css/parcel-point.css', array(), $this->plugin_version );
 		}

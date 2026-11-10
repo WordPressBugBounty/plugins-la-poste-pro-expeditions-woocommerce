@@ -83,7 +83,7 @@ class Configuration_Report_Util {
 		$versions['php']         = phpversion();
 		$versions['wordpress']   = isset( $wp_version ) ? $wp_version : null;
 		$versions['woocommerce'] = defined( 'WC_VERSION' ) ? WC_VERSION : null;
-		$versions['plugin']      = '2.0.2';
+		$versions['plugin']      = '2.0.3';
 
 		return $versions;
 	}
@@ -112,7 +112,8 @@ class Configuration_Report_Util {
 		foreach ( $plugins as $plugin ) {
 			$result[] = array(
 				'name'    => $plugin['Name'],
-				'version' => $plugin['version']
+				'version' => array_key_exists( 'Version', $plugin ) ? $plugin['Version']
+					: ( array_key_exists( 'version', $plugin ) ? $plugin['version'] : null ),
 			);
 		}
 

@@ -404,21 +404,20 @@ class Synchro_Api_Util {
 		if ( Order_Util::has_shipping_address( $order ) ) {
 			$company = Misc_Util::not_empty_or_null( Order_Util::get_shipping_company( $order ) );
 			$result  = array(
-				'type'                  => null === $company ? 'RESIDENTIAL' : 'BUSINESS',
-				'contact'               => array(
+				'type'     => null === $company ? 'RESIDENTIAL' : 'BUSINESS',
+				'contact'  => array(
 					'firstName' => Misc_Util::not_empty_or_null( Order_Util::get_shipping_first_name( $order ) ),
 					'lastName'  => Misc_Util::not_empty_or_null( Order_Util::get_shipping_last_name( $order ) ),
 					'company'   => $company,
 					'phone'     => Misc_Util::not_empty_or_null( Order_Util::get_shipping_phone( $order ) )
 				),
-				'location'              => array(
+				'location' => array(
 					'addressLine1' => Misc_Util::not_empty_or_null( Order_Util::get_shipping_address_1( $order ) ),
 					'addressLine2' => Misc_Util::not_empty_or_null( Order_Util::get_shipping_address_2( $order ) ),
 					'city'         => Misc_Util::not_empty_or_null( Order_Util::get_shipping_city( $order ) ),
 					'postalCode'   => Misc_Util::not_empty_or_null( Order_Util::get_shipping_postcode( $order ) ),
 					'country'      => Misc_Util::not_empty_or_null( Order_Util::get_shipping_country( $order ) )
-				),
-				'additionalInformation' => Misc_Util::not_empty_or_null( Order_Util::get_customer_note( $order ) )
+				)
 			);
 		}
 

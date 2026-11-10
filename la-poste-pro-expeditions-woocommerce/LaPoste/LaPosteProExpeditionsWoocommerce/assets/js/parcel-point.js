@@ -244,7 +244,7 @@
             return result;
         },
 
-        formatParcelPoingAddress: function( address, city, zipcode, distance ) {
+        formatParcelPointAddress: function( address, city, zipcode, distance ) {
             const self = this;
             const ziptown = [zipcode, city].filter(v => v !== null).join(', ');
 
@@ -333,6 +333,22 @@
             Components.map.close();
             console.error(error);
         },
+
+        announce: function(text) {
+            try {
+                let live = document.getElementById('laposteproexp-a11y-live');
+                if (!live) {
+                    live = document.createElement('div');
+                    live.id = 'laposteproexp-a11y-live';
+                    live.setAttribute('aria-live', 'polite');
+                    live.setAttribute('role', 'status');
+                    live.setAttribute('class', 'laposteproexp-visually-hidden');
+                    live.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;';
+                    document.body.appendChild(live);
+                }
+                live.textContent = text;
+            } catch (e) {}
+        },
     }
 
     Components.map = {
@@ -356,8 +372,17 @@
 
             mapClose.setAttribute('class', 'laposteproexp-close');
             mapClose.setAttribute('title', mapCloseTitle);
+            mapClose.setAttribute('role', 'button');
+            mapClose.setAttribute('tabindex', '0');
+            mapClose.setAttribute('aria-label', mapCloseTitle);
             mapClose.addEventListener('click', function() {
                 self.close()
+            });
+            mapClose.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                    e.preventDefault();
+                    self.close();
+                }
             });
 
             const mapCanvas = document.createElement('div');
@@ -378,8 +403,27 @@
 
             const mapContainer = document.createElement('div');
             mapContainer.setAttribute('id', 'laposteproexp-map');
+            mapContainer.setAttribute('role', 'dialog');
+            mapContainer.setAttribute('aria-modal', 'true');
+            mapContainer.setAttribute('aria-label', mapCloseTitle);
+            mapContainer.setAttribute('tabindex', '-1');
             mapContainer.appendChild(mapOuter);
             document.body.appendChild(mapContainer);
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && self.mapContainer && self.mapContainer.classList.contains('laposteproexp-modal-show')) {
+                    e.preventDefault();
+                    self.close();
+                }
+            });
+            document.addEventListener('focusin', function(e) {
+                if (self.mapContainer && self.mapContainer.classList.contains('laposteproexp-modal-show') && !self.mapContainer.contains(e.target)) {
+                    const closeBtn = self.mapContainer.querySelector('.laposteproexp-close');
+                    if (closeBtn) {
+                        closeBtn.focus();
+                    }
+                }
+            });
 
             self.map = new maplibregl.Map({
                 container: 'laposteproexp-map-canvas',
@@ -438,11 +482,50 @@
             }
             this.mapContainer.style.top = offset + 'px';
             this.map.resize();
+
+            this.lastFocusedElement = document.activeElement;
+            const closeBtn = this.mapContainer.querySelector('.laposteproexp-close');
+            if (closeBtn) {
+                setTimeout(function() {
+                    closeBtn.focus();
+                }, 0);
+            }
         },
 
         close: function() {
-            this.mapContainer.classList.remove('laposteproexp-modal-show');
-            this.clearMarkers();
+            const self = this;
+            self.mapContainer.classList.remove('laposteproexp-modal-show');
+            self.clearMarkers();
+
+            let target = self.lastFocusedElement;
+            if (!target || !document.contains(target)) {
+                target = self.findFocusTargetAfterClosedMap();
+            }
+            if (target && typeof target.focus === 'function') {
+                try {
+                    target.focus();
+                }
+                catch (e) {}
+            }
+            self.lastFocusedElement = null;
+        },
+
+        findFocusTargetAfterClosedMap: function() {
+            let result = document.querySelector('.laposteproexp-parcel-point');
+
+            let sel = document.querySelector('.laposteproexp-select-parcel');
+            if (sel) {
+                result = sel;
+            }
+
+            let input = document.querySelector('.woocommerce-checkout input[type="radio"]:checked')
+                      || document.querySelector('.wc-block-components-radio-control input:checked')
+                      || document.querySelector('input.shipping_method:checked');
+            if (input) {
+                result = input;
+            }
+
+            return result;
         },
 
         addParcelPointMarkers: function(parcelPoints, additionalData) {
@@ -547,16 +630,16 @@
             var chooseParcelPoint = Components.util.translate('Choose this parcel point');
 
             let html = '';
-            html += '<table><tbody>';
+            html += '<table role="list"><tbody>';
             for (let i = 0; i < parcelPoints.length; i++) {
                 const point = parcelPoints[i];
                 const distance = Components.util.formatDistance(point.distanceFromSearchLocation);
                 html += '<tr>';
-                html += '<td>' + self.getMarkerHtmlElement(i+1).outerHTML;
-                html += '<div class="' + 'laposteproexp-parcel-point-title"><a class="' + 'laposteproexp-show-info-' + point.parcelPoint.code + '">' + point.parcelPoint.name + '</a></div><br/>';
+                html += '<td role="listitem">' + self.getMarkerHtmlElement(i+1).outerHTML;
+                html += '<div class="' + 'laposteproexp-parcel-point-title"><a class="' + 'laposteproexp-show-info-' + point.parcelPoint.code + '" role="link" tabindex="0">' + point.parcelPoint.name + '</a></div><br/>';
                 html += point.parcelPoint.location.street + '<br/>';
                 html += point.parcelPoint.location.zipCode + ' ' + point.parcelPoint.location.city + (distance !== null ? distance : '') + '<br/>';
-                html += '<a class="' + 'laposteproexp-parcel-point-button" ' + this.generateParcelPointTagData(point, additionalData) + '><b>'+ chooseParcelPoint + '</b></a>';
+                html += '<a class="' + 'laposteproexp-parcel-point-button" role="button" tabindex="0" ' + this.generateParcelPointTagData(point, additionalData) + '><b>'+ chooseParcelPoint + '</b></a>';
                 html += '</td>';
                 html += '</tr>';
             }
@@ -882,6 +965,7 @@
                         span.className = className;
                         span.innerHTML = '<br/>' + label;
                         element.appendChild(span);
+                        Components.util.announce(span.textContent);
                 });
             }
         }
@@ -944,11 +1028,16 @@
                             const nameElements    = document.querySelectorAll('.laposteproexp-parcel-name-' + packageKey);
 
                             for (let i = 0; i < addressElements.length; ++i) {
-                                addressElements[i].innerHTML = Components.util.formatParcelPoingAddress(address, city, zipcode, distance);
+                                addressElements[i].innerHTML = Components.util.formatParcelPointAddress(address, city, zipcode, distance);
                             }
                             for (let i = 0; i < nameElements.length; ++i) {
                                 nameElements[i].innerHTML = name;
                             }
+                            Components.util.announce(
+                                Components.util.translate('Your parcel point:')
+                                + ' ' + name + ', '
+                                + Components.util.formatParcelPointAddress(address, city, zipcode, distance)
+                            );
                             Components.map.close();
                         },
                         function(err) {
@@ -1009,6 +1098,44 @@
 
     }
 
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            const el = e.target;
+            if (el && el.classList) { return; }
+            let isAction = el.classList.contains('laposteproexp-parcel-point-button')
+                || el.classList.contains('laposteproexp-select-parcel');
+            if (!isAction) {
+                isAction = Array.prototype.some.call(el.classList, function(c){
+                    return c.indexOf('laposteproexp-show-info-') === 0;
+                });
+            }
+            if (isAction) {
+                e.preventDefault();
+                el.click();
+            }
+        }
+    });
+
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            const el = e.target;
+            if (el && el.classList) {
+                let isAction = el.classList.contains('laposteproexp-parcel-point-button')
+                    || el.classList.contains('laposteproexp-select-parcel');
+                if (!isAction) {
+                    isAction = Array.prototype.some.call(el.classList, function(c){
+                        return c.indexOf('laposteproexp-show-info-') === 0;
+                    });
+                }
+                if (isAction) {
+                    e.preventDefault();
+                    el.click();
+                }
+            }
+        }
+    });
+
     document.addEventListener(
         'DOMContentLoaded', function() {
             if (Components.util.isWoocommerceBlocks()) {
@@ -1020,6 +1147,3 @@
     );
 
 })();
-
-
-// TODO le filtre block des radios a un problème, à afiner

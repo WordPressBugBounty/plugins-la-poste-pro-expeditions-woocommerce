@@ -174,10 +174,12 @@ class Shipping_Api_Util {
 
 		$response = self::request( $path, $args );
 
-		$response = self::get_body( $response );
+		$body = self::get_body( $response );
 
-		if ( null !== $response && property_exists( $response, 'accessToken' ) ) {
-			$map_token = $response->accessToken;
+		if ( null !== $body && property_exists( $body, 'accessToken' ) ) {
+			$map_token = $body->accessToken;
+		} else {
+			Logger_Util::warning( 'Map accessToken not found: ' . "\n" . '[Request]  ' . $path . ':' . wp_json_encode( $args ) . "\n" . '[Response] ' . wp_json_encode( $response ) );
 		}
 
 		return $map_token;

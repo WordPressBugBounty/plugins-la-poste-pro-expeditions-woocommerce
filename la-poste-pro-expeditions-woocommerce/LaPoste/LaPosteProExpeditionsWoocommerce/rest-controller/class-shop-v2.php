@@ -67,8 +67,8 @@ class Shop_V2 {
 			Api_Util::send_api_response( 400 );
 		}
 
-		$access_key   = null;
-		$secret_key   = null;
+		$access_key = null;
+		$secret_key = null;
 		if ( is_object( $body ) && property_exists( $body, 'accessKey' ) && property_exists( $body, 'secretKey' ) ) {
 			$access_key = $body->accessKey;
 			$secret_key = $body->secretKey;
@@ -104,5 +104,4 @@ class Shop_V2 {
 		);
 		return $result;
 	}
-
 }

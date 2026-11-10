@@ -246,6 +246,27 @@ class Misc_Util {
 	}
 
 	/**
+	 * Transforme a date into \DateTime format
+	 *
+	 * @param string|\WC_DateTime|\DateTime $date date to be formatted.
+	 *
+	 * @return \DateTime
+	 */
+	private static function normalize_date( $date ) {
+		$result = $date;
+
+		if ( is_string( $result ) ) {
+			$result = new \DateTime( $result );
+		} elseif ( get_class( $result ) === 'WC_DateTime' ) {
+			$timestamp = $result->getTimestamp();
+			$result    = new \DateTime();
+			$result->setTimestamp( $timestamp );
+		}
+
+		return $result;
+	}
+
+	/**
 	 * Return date with ATOM format (ISO8601 compatible).
 	 *
 	 * @param string|\WC_DateTime|\DateTime $date date to be formatted.
@@ -253,8 +274,7 @@ class Misc_Util {
 	 * @return string
 	 */
 	public static function date_iso8601_format( $date ) {
-		$date = is_string( $date ) ? new \DateTime( $date ) : $date;
-		return $date->format( \DateTime::ATOM );
+		return self::normalize_date( $date )->format( \DateTime::ATOM );
 	}
 
 	/**
@@ -265,8 +285,7 @@ class Misc_Util {
 	 * @return string
 	 */
 	public static function date_w3c_format( $date ) {
-		$date = is_string( $date ) ? new \DateTime( $date ) : $date;
-		return $date->format( \DateTime::W3C );
+		return self::normalize_date( $date )->format( \DateTime::W3C );
 	}
 
 	/**
